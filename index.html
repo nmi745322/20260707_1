@@ -5,200 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>막타 : 환승 고려 막차 시간 계산기</title>
   <style>
-    :root{
-      --bg:#fff; --ink:#0a0a0a; --muted:#5f5f5f; --hair:#e7e7e2;
-      --soft:#f7f7f4; --lime:#dceeb1; --lilac:#c8b3f6; --mint:#cdebd3; --cream:#f4ecd6;
-      --shadow:0 18px 40px rgba(0,0,0,.08); --pill:999px; --radius:26px; --max:1180px;
-    }
-    *{box-sizing:border-box} html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:Inter,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
-    button,input,select{font:inherit} button{border:0;background:none;color:inherit;cursor:pointer}
-    .shell{width:min(var(--max),calc(100vw - 28px));margin:0 auto;padding:18px 0 28px}
-    .topbar{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:14px 18px;border:1px solid var(--ink);border-radius:var(--pill);background:var(--ink);color:#fff;box-shadow:var(--shadow);position:sticky;top:16px;z-index:20}
-    .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em}.brand-mark{width:12px;height:12px;border-radius:999px;background:#fff}
-    .topbar small{color:rgba(255,255,255,.76);font-size:.92rem}
-    .view{display:none;animation:fade .16s ease-out}.view.is-active{display:block}
-    .card{border:1px solid var(--hair);border-radius:30px;background:rgba(255,255,255,.94);box-shadow:var(--shadow);overflow:hidden}
-    .pad{padding:28px}.hero{padding-top:24px}
-    .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:var(--pill);border:1px solid var(--hair);background:var(--soft);color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.12em}.eyebrow span{width:8px;height:8px;border-radius:999px;background:var(--ink)}
-    h1,h2,h3,p{margin-top:0} h1{margin:18px 0 14px;font-size:clamp(2.4rem,5vw,4.9rem);line-height:.98;letter-spacing:-.06em}.lead{margin:0;max-width:58ch;color:var(--muted);font-size:1.06rem;line-height:1.55}
-    .choice-grid,.settings-grid,.info-grid,.metrics,.pair-grid{display:grid;gap:14px}.choice-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:28px}
-    .choice{min-height:280px;padding:28px;border-radius:28px;border:1px solid rgba(0,0,0,.06);text-align:left;display:grid;align-content:space-between;box-shadow:var(--shadow);transition:transform .15s ease}.choice:hover{transform:translateY(-2px)}
-    .choice .small{font-size:.8rem;text-transform:uppercase;letter-spacing:.12em;color:rgba(10,10,10,.66)} .choice .big{font-size:clamp(2.2rem,3.8vw,4rem);line-height:1;letter-spacing:-.06em;font-weight:900} .choice .meta{font-size:1rem;line-height:1.5;color:rgba(10,10,10,.72);max-width:24ch}
-    .mint{background:var(--mint)} .lilac{background:var(--lilac)} .cream{background:var(--cream)}
-    .settings{margin-top:22px;background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(247,247,244,.98))}
-    .settings h2{margin:0 0 8px;font-size:clamp(1.35rem,2.5vw,2rem);letter-spacing:-.04em}.settings p{margin:0;color:var(--muted);line-height:1.55}
-    .field{display:grid;gap:8px}.field label{font-size:.92rem;font-weight:700;color:var(--muted)} .field input,.field select{min-height:50px;border:1px solid var(--hair);border-radius:14px;padding:0 14px;background:#fff;color:var(--ink);outline:none}
-    .field input:focus,.field select:focus{border-color:var(--ink);box-shadow:0 0 0 4px rgba(10,10,10,.06)}
-    .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}.btn{min-height:46px;padding:0 18px;border-radius:var(--pill);font-weight:800;letter-spacing:-.02em}.btn-dark{background:var(--ink);color:#fff}.btn-light{background:#fff;color:var(--ink);border:1px solid var(--ink)}
-    .help{margin-top:12px;color:var(--muted);line-height:1.55;font-size:.92rem}
-    .detail-wrap{padding-top:24px}.detail-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px}
-    .home-btn{min-height:44px;padding:0 16px;border-radius:var(--pill);border:1px solid var(--ink);background:#fff;font-weight:800}.chip{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:var(--pill);border:1px solid var(--hair);background:var(--soft);color:var(--muted);font-weight:700}
-    .detail .pad{display:grid;gap:18px}.deadline{border-radius:28px;padding:clamp(28px,6vw,54px);background:var(--lime);border:1px solid rgba(0,0,0,.06);text-align:center}.deadline .label{margin-bottom:12px;font-size:.82rem;text-transform:uppercase;letter-spacing:.12em;color:rgba(10,10,10,.62)}.deadline .time{margin:0;font-size:clamp(4rem,11vw,8.2rem);line-height:.95;letter-spacing:-.08em;font-weight:900}.deadline .copy{margin:14px 0 0;font-size:clamp(1.05rem,2vw,1.55rem);line-height:1.45;font-weight:600}.deadline .sub{margin:12px 0 0;color:rgba(10,10,10,.66);line-height:1.55}
-    .section{border:1px solid var(--hair);border-radius:30px;box-shadow:var(--shadow);overflow:hidden;background:#fff}.section .inner{padding:24px}.section .ey{margin-bottom:10px;font-size:.82rem;text-transform:uppercase;letter-spacing:.12em;color:rgba(10,10,10,.62)}.section h3{margin:0 0 10px;font-size:clamp(1.35rem,2.8vw,2.2rem);line-height:1.2;letter-spacing:-.04em}.section p{margin:0;color:rgba(10,10,10,.74);line-height:1.6}
-    .section.lilac{background:var(--lilac)} .section.mint{background:var(--mint)} .section.cream{background:var(--cream)}
-    .info-card,.metric,.list-item{padding:16px;border-radius:18px;border:1px solid rgba(10,10,10,.08);background:rgba(255,255,255,.64)} .info-card .k,.metric .k{margin-bottom:6px;font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:rgba(10,10,10,.62)} .info-card .v,.metric .v{margin:0;font-size:1.05rem;font-weight:800;line-height:1.4}
-    .note{border-radius:20px;border:1px solid #d0d0d0;background:#f2f2f2;color:#6c6c6c;padding:16px 18px;font-size:.84rem;line-height:1.7}.note strong{display:block;color:#555;font-size:.9rem;margin-bottom:8px}
-    @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
-    @media (max-width:760px){.shell{width:min(var(--max),calc(100vw - 18px));padding-top:10px}.topbar{position:static;border-radius:24px;padding:12px 14px}.topbar small{display:none}.pad{padding:20px}.choice-grid,.settings-grid,.info-grid,.metrics,.pair-grid{grid-template-columns:1fr}.choice{min-height:190px}.detail-top{flex-direction:column;align-items:stretch}.home-btn{width:100%}}
+    :root{--bg:#fff;--ink:#0a0a0a;--muted:#5f5f5f;--hair:#e7e7e2;--soft:#f7f7f4;--lime:#dceeb1;--lilac:#c8b3f6;--mint:#cdebd3;--cream:#f4ecd6;--shadow:0 18px 40px rgba(0,0,0,.08);--pill:999px;--max:1180px}
+    *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:Inter,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}button,input,select{font:inherit}button{border:0;background:none;color:inherit;cursor:pointer}
+    .shell{width:min(var(--max),calc(100vw - 28px));margin:0 auto;padding:18px 0 28px}.topbar{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:14px 18px;border:1px solid var(--ink);border-radius:var(--pill);background:var(--ink);color:#fff;box-shadow:var(--shadow);position:sticky;top:16px;z-index:20}.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em}.brand-mark{width:12px;height:12px;border-radius:999px;background:#fff}.topbar small{color:rgba(255,255,255,.76);font-size:.92rem}.view{display:none;animation:fade .16s ease-out}.view.is-active{display:block}.card{border:1px solid var(--hair);border-radius:30px;background:rgba(255,255,255,.94);box-shadow:var(--shadow);overflow:hidden}.pad{padding:28px}.hero{padding-top:24px}.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:var(--pill);border:1px solid var(--hair);background:var(--soft);color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.12em}.eyebrow span{width:8px;height:8px;border-radius:999px;background:var(--ink)}h1,h2,h3,p{margin-top:0}h1{margin:18px 0 14px;font-size:clamp(2.4rem,5vw,4.9rem);line-height:.98;letter-spacing:-.06em}.lead{margin:0;max-width:58ch;color:var(--muted);font-size:1.06rem;line-height:1.55}.choice-grid,.settings-grid,.info-grid,.metrics,.pair-grid{display:grid;gap:14px}.choice-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:28px}.choice{min-height:280px;padding:28px;border-radius:28px;border:1px solid rgba(0,0,0,.06);text-align:left;display:grid;align-content:space-between;box-shadow:var(--shadow);transition:transform .15s ease}.choice:hover{transform:translateY(-2px)}.choice .small{font-size:.8rem;text-transform:uppercase;letter-spacing:.12em;color:rgba(10,10,10,.66)}.choice .big{font-size:clamp(2.2rem,3.8vw,4rem);line-height:1;letter-spacing:-.06em;font-weight:900}.choice .meta{font-size:1rem;line-height:1.5;color:rgba(10,10,10,.72);max-width:24ch}.mint{background:var(--mint)}.lilac{background:var(--lilac)}.cream{background:var(--cream)}.settings{margin-top:22px;background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(247,247,244,.98))}.settings h2{margin:0 0 8px;font-size:clamp(1.35rem,2.5vw,2rem);letter-spacing:-.04em}.settings p{margin:0;color:var(--muted);line-height:1.55}.field{display:grid;gap:8px}.field label{font-size:.92rem;font-weight:700;color:var(--muted)}.field input,.field select{min-height:50px;border:1px solid var(--hair);border-radius:14px;padding:0 14px;background:#fff;color:var(--ink);outline:none}.field input:focus,.field select:focus{border-color:var(--ink);box-shadow:0 0 0 4px rgba(10,10,10,.06)}.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}.btn{min-height:46px;padding:0 18px;border-radius:var(--pill);font-weight:800;letter-spacing:-.02em}.btn-light{background:#fff;color:var(--ink);border:1px solid var(--ink)}.help{margin-top:12px;color:var(--muted);line-height:1.55;font-size:.92rem}.detail-wrap{padding-top:24px}.detail-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px}.home-btn{min-height:44px;padding:0 16px;border-radius:var(--pill);border:1px solid var(--ink);background:#fff;font-weight:800}.chip{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:var(--pill);border:1px solid var(--hair);background:var(--soft);color:var(--muted);font-weight:700}.detail .pad{display:grid;gap:18px}.deadline{border-radius:28px;padding:clamp(28px,6vw,54px);background:var(--lime);border:1px solid rgba(0,0,0,.06);text-align:center}.deadline .label{margin-bottom:12px;font-size:.82rem;text-transform:uppercase;letter-spacing:.12em;color:rgba(10,10,10,.62)}.deadline .time{margin:0;font-size:clamp(4rem,11vw,8.2rem);line-height:.95;letter-spacing:-.08em;font-weight:900}.deadline .copy{margin:14px 0 0;font-size:clamp(1.05rem,2vw,1.55rem);line-height:1.45;font-weight:600}.deadline .sub{margin:12px 0 0;color:rgba(10,10,10,.66);line-height:1.55}.section{border:1px solid var(--hair);border-radius:30px;box-shadow:var(--shadow);overflow:hidden;background:#fff}.section .inner{padding:24px}.section .ey{margin-bottom:10px;font-size:.82rem;text-transform:uppercase;letter-spacing:.12em;color:rgba(10,10,10,.62)}.section h3{margin:0 0 10px;font-size:clamp(1.35rem,2.8vw,2.2rem);line-height:1.2;letter-spacing:-.04em}.section p{margin:0;color:rgba(10,10,10,.74);line-height:1.6}.section.lilac{background:var(--lilac)}.section.mint{background:var(--mint)}.section.cream{background:var(--cream)}.info-card,.metric,.list-item{padding:16px;border-radius:18px;border:1px solid rgba(10,10,10,.08);background:rgba(255,255,255,.64)}.info-card .k,.metric .k{margin-bottom:6px;font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:rgba(10,10,10,.62)}.info-card .v,.metric .v{margin:0;font-size:1.05rem;font-weight:800;line-height:1.4}.note{border-radius:20px;border:1px solid #d0d0d0;background:#f2f2f2;color:#6c6c6c;padding:16px 18px;font-size:.84rem;line-height:1.7}.note strong{display:block;color:#555;font-size:.9rem;margin-bottom:8px}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}@media (max-width:760px){.shell{width:min(var(--max),calc(100vw - 18px));padding-top:10px}.topbar{position:static;border-radius:24px;padding:12px 14px}.topbar small{display:none}.pad{padding:20px}.choice-grid,.settings-grid,.info-grid,.metrics,.pair-grid{grid-template-columns:1fr}.choice{min-height:190px}.detail-top{flex-direction:column;align-items:stretch}.home-btn{width:100%}}
   </style>
 </head>
 <body>
   <main class="shell">
-    <header class="topbar">
-      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>막타 : 환승 고려 막차 시간 계산기</span></div>
-      <small>딱 두 개의 버튼만 누르면 됩니다</small>
-    </header>
-
+    <header class="topbar"><div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>막타 : 환승 고려 막차 시간 계산기</span></div><small>딱 두 개의 버튼만 누르면 됩니다</small></header>
     <section id="homeView" class="view is-active">
-      <div class="hero card">
-        <div class="pad">
-          <div class="eyebrow"><span aria-hidden="true"></span> route first</div>
-          <h1>혜화와 성대 사이, 막차에 맞추는 시간 계산</h1>
-          <p class="lead">먼저 방향을 고르고, 아래 설정에서 여유시간과 환승 시간을 조정하면 됩니다. 기본값은 기상 여유 10분, 환승 여유 5분입니다.</p>
-          <div class="choice-grid">
-            <button class="choice mint" type="button" data-route="hyehwa-to-sungkyunkwan"><span class="small">from 혜화역</span><span class="big">혜화 -&gt; 성대</span><span class="meta">4호선에서 금정역 환승 후 1호선으로 성균관대역까지</span></button>
-            <button class="choice lilac" type="button" data-route="sungkyunkwan-to-hyehwa"><span class="small">from 성균관대역</span><span class="big">성대 -&gt; 혜화</span><span class="meta">1호선에서 금정역 환승 후 4호선으로 혜화역까지</span></button>
-          </div>
-        </div>
-      </div>
-
-      <div class="settings card">
-        <div class="pad">
-          <h2>설정값</h2>
-          <p>내 성향에 맞게 바꿀 수 있는 값들을 아래에 모아뒀습니다. 아무것도 안 바꾸면 기본값으로 계산됩니다.</p>
-          <div class="settings-grid" style="margin-top:20px;grid-template-columns:repeat(2,minmax(0,1fr));">
-            <div class="field"><label for="wakeBuffer">기상 여유시간(분)</label><input id="wakeBuffer" type="number" min="0" step="1" value="10" /></div>
-            <div class="field"><label for="transferBuffer">환승 여유시간(분)</label><input id="transferBuffer" type="number" min="0" step="1" value="5" /></div>
-            <div class="field"><label for="rideMinutes">환승 전 이동시간(분)</label><input id="rideMinutes" type="number" min="0" step="1" value="31" /></div>
-            <div class="field"><label for="transferCutoff">환승역 막차 기준 시각</label><input id="transferCutoff" type="time" step="60" value="23:18" /></div>
-            <div class="field"><label for="trainType">열차 유형</label><select id="trainType"><option value="normal">일반열차</option><option value="express">급행</option></select></div>
-            <div class="field"><label for="transferMode">환승 정보 표시 방식</label><select id="transferMode"><option value="simple">간단 표시</option><option value="detailed">상세 표시</option></select></div>
-          </div>
-          <div class="row"><button class="btn btn-light" type="button" id="resetSettings">기본값</button></div>
-          <div class="help">기본값은 기상 여유 10분, 환승 여유 5분입니다. 설정을 바꾸면 다음 계산부터 바로 반영됩니다.</div>
-        </div>
-      </div>
+      <div class="hero card"><div class="pad"><div class="eyebrow"><span aria-hidden="true"></span> route first</div><h1>혜화와 성대 사이, 막차에 맞추는 시간 계산</h1><p class="lead">먼저 방향을 고르고, 아래 설정에서 여유시간을 조정하면 됩니다. 기본값은 기상 여유 10분, 환승 여유 5분입니다.</p><div class="choice-grid"><button class="choice mint" type="button" data-route="hyehwa-to-sungkyunkwan"><span class="small">from 혜화역</span><span class="big">혜화 -&gt; 성대</span><span class="meta">4호선에서 금정역 환승 후 1호선으로 성균관대역까지</span></button><button class="choice lilac" type="button" data-route="sungkyunkwan-to-hyehwa"><span class="small">from 성균관대역</span><span class="big">성대 -&gt; 혜화</span><span class="meta">1호선에서 금정역 환승 후 4호선으로 혜화역까지</span></button></div></div></div>
+      <div class="settings card"><div class="pad"><h2>설정값</h2><p>내 성향에 맞게 바꿀 수 있는 값들을 아래에 모아뒀습니다. 아무것도 안 바꾸면 기본값으로 계산됩니다.</p><div class="settings-grid" style="margin-top:20px;grid-template-columns:repeat(2,minmax(0,1fr));"><div class="field"><label for="wakeBuffer">기상 여유시간(분)</label><input id="wakeBuffer" type="number" min="0" step="1" value="10" /></div><div class="field"><label for="transferBuffer">환승 여유시간(분)</label><input id="transferBuffer" type="number" min="0" step="1" value="5" /></div><div class="field"><label for="trainType">열차 유형</label><select id="trainType"><option value="normal">일반열차</option><option value="express">급행</option></select></div><div class="field"><label for="transferMode">환승 정보 표시 방식</label><select id="transferMode"><option value="simple">간단 표시</option><option value="detailed">상세 표시</option></select></div></div><div class="row"><button class="btn btn-light" type="button" id="resetSettings">기본값</button></div><div class="help">기본값은 기상 여유 10분, 환승 여유 5분입니다. 설정을 바꾸면 다음 계산부터 바로 반영됩니다.</div></div></div>
     </section>
-
-    <section id="detailView" class="view detail">
-      <div class="detail-wrap card">
-        <div class="pad">
-          <div class="detail-top"><button class="home-btn" type="button" id="homeButton">홈화면</button><div class="chip" id="routeChip">경로 선택</div></div>
-          <div class="deadline"><div class="label">출발역 도착 마감</div><h2 class="time" id="deadlineTime">--:--</h2><p class="copy" id="deadlineCopy">--</p><p class="sub" id="deadlineSub">--</p></div>
-
-          <section class="section">
-            <div class="inner">
-              <div class="ey">summary</div>
-              <h3 id="summaryTitle">--</h3>
-              <p id="summaryText">--</p>
-              <div class="info-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px;">
-                <div class="info-card"><div class="k">출발역 도착 시각</div><p class="v" id="arrivalNeed">--:--</p></div>
-                <div class="info-card"><div class="k">환승후 막차</div><p class="v" id="postTransferLast">--</p></div>
-              </div>
-            </div>
-          </section>
-
-          <section class="section cream">
-            <div class="inner">
-              <div class="ey">transfer info</div>
-              <h3 id="transferTitle">--</h3>
-              <p id="transferText">--</p>
-              <div class="metrics" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;">
-                <div class="metric"><div class="k">환승역</div><p class="v" id="transferStation">--</p></div>
-                <div class="metric"><div class="k">급행 여부</div><p class="v" id="expressInfo">--</p></div>
-                <div class="metric"><div class="k">환승 여유</div><p class="v" id="transferBufferInfo">--</p></div>
-              </div>
-            </div>
-          </section>
-
-          <section class="section lilac">
-            <div class="inner">
-              <div class="ey">details</div>
-              <h3>막차 계산에 쓰는 데이터</h3>
-              <div class="pair-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px;">
-                <div class="list-item"><strong>환승 전 노선 도착 예정</strong><p id="beforeLineArrival">--</p></div>
-                <div class="list-item"><strong>환승 후 노선 막차 정보</strong><p id="postTrainDetail">--</p></div>
-                <div class="list-item"><strong>환승 전 이동시간</strong><p id="rideInfo">--분</p></div>
-                <div class="list-item"><strong>기상 기준 알림</strong><p id="wakeInfo">--</p></div>
-              </div>
-            </div>
-          </section>
-
-          <section class="section mint">
-            <div class="inner">
-              <div class="ey">route data</div>
-              <h3>서비스 요약</h3>
-              <p id="routeSummary">--</p>
-              <div class="info-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px;">
-                <div class="info-card"><div class="k">환승 기준 시각</div><p class="v" id="cutoffInfo">--</p></div>
-                <div class="info-card"><div class="k">환승 방식</div><p class="v" id="transferModeInfo">--</p></div>
-              </div>
-            </div>
-          </section>
-
-          <div class="note">
-            <strong>계산 과정 / 데이터 출처</strong>
-            <div id="fineNote">출발역 도착 마감 = 환승역 막차 기준 시각 - 환승 전 이동시간 - 환승 여유시간. 알림 기준 시각 = 출발역 도착 마감 - 기상 여유시간. 현재 프로토타입은 고정 경로 데이터와 사용자가 입력한 보정값으로 계산합니다. 이후 실시간 위치 API가 들어오면 이동시간 보정과 막차 판정을 추가할 수 있습니다.</div>
-          </div>
-        </div>
-      </div>
-    </section>
+    <section id="detailView" class="view detail"><div class="detail-wrap card"><div class="pad"><div class="detail-top"><button class="home-btn" type="button" id="homeButton">홈화면</button><div class="chip" id="routeChip">경로 선택</div></div><div class="deadline"><div class="label">출발역 도착 마감</div><h2 class="time" id="deadlineTime">--:--</h2><p class="copy" id="deadlineCopy">--</p><p class="sub" id="deadlineSub">--</p></div><section class="section"><div class="inner"><div class="ey">summary</div><h3 id="summaryTitle">--</h3><p id="summaryText">--</p><div class="info-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px;"><div class="info-card"><div class="k">출발역 도착 시각</div><p class="v" id="arrivalNeed">--:--</p></div><div class="info-card"><div class="k">환승후 막차</div><p class="v" id="postTransferLast">--</p></div></div></div></section><section class="section cream"><div class="inner"><div class="ey">transfer info</div><h3 id="transferTitle">--</h3><p id="transferText">--</p><div class="metrics" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;"><div class="metric"><div class="k">환승역</div><p class="v" id="transferStation">--</p></div><div class="metric"><div class="k">급행 여부</div><p class="v" id="expressInfo">--</p></div><div class="metric"><div class="k">환승 여유</div><p class="v" id="transferBufferInfo">--</p></div></div></div></section><section class="section lilac"><div class="inner"><div class="ey">details</div><h3>막차 계산에 쓰는 데이터</h3><div class="pair-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px;"><div class="list-item"><strong>환승 전 노선 도착 예정</strong><p id="beforeLineArrival">--</p></div><div class="list-item"><strong>환승 후 노선 막차 정보</strong><p id="postTrainDetail">--</p></div><div class="list-item"><strong>환승 전 이동시간</strong><p id="rideInfo">--분</p></div><div class="list-item"><strong>기상 기준 알림</strong><p id="wakeInfo">--</p></div></div></div></section><section class="section mint"><div class="inner"><div class="ey">route data</div><h3>서비스 요약</h3><p id="routeSummary">--</p><div class="info-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px;"><div class="info-card"><div class="k">환승 기준 시각</div><p class="v" id="cutoffInfo">--</p></div><div class="info-card"><div class="k">환승 방식</div><p class="v" id="transferModeInfo">--</p></div></div></div></section><div class="note"><strong>계산 과정 / 데이터 출처</strong><div id="fineNote">출발역 도착 마감 = 환승역 막차 기준 시각 - 환승 전 이동시간 - 환승 여유시간. 알림 기준 시각 = 출발역 도착 마감 - 기상 여유시간. 현재 프로토타입은 고정 경로 데이터와 사용자가 입력한 보정값으로 계산합니다. 이후 실시간 위치 API가 들어오면 이동시간 보정과 막차 판정을 추가할 수 있습니다.</div></div></div></div></section>
   </main>
-
   <script>
-    const ROUTES = {
-      "hyehwa-to-sungkyunkwan": {
-        label: "혜화 -> 성대", origin: "혜화역", destination: "성균관대역",
-        transferStation: "금정역", beforeLine: "4호선", afterLine: "1호선",
-        transferCutoff: "23:18", rideMinutes: 31, expressText: "일반열차 기준",
-        transferModeText: "금정역 4호선 -> 1호선 환승", postTrainText: "1호선 성균관대역 방향 막차",
-        summaryText: "혜화역에서 출발해 금정역에서 1호선으로 갈아타는 경우를 기준으로 계산합니다.",
-        routeSummary: "4호선 혜화역에서 출발해 금정역에서 환승한 뒤 1호선 성균관대역 방향 막차를 타는 시나리오입니다."
-      },
-      "sungkyunkwan-to-hyehwa": {
-        label: "성대 -> 혜화", origin: "성균관대역", destination: "혜화역",
-        transferStation: "금정역", beforeLine: "1호선", afterLine: "4호선",
-        transferCutoff: "23:24", rideMinutes: 28, expressText: "일반열차 기준",
-        transferModeText: "금정역 1호선 -> 4호선 환승", postTrainText: "4호선 혜화역 방향 막차",
-        summaryText: "성균관대역에서 출발해 금정역에서 4호선으로 갈아타는 경우를 기준으로 계산합니다.",
-        routeSummary: "1호선 성균관대역에서 출발해 금정역에서 환승한 뒤 4호선 혜화역 방향 막차를 타는 시나리오입니다."
-      }
-    };
-    const DEFAULTS = { wakeBuffer:10, transferBuffer:5, rideMinutes:31, transferCutoff:"23:18", trainType:"normal", transferMode:"simple" };
-    const STORAGE_KEY = "mukta-settings-v1";
-    const $ = (id) => document.getElementById(id);
-    const homeView = $("homeView"), detailView = $("detailView");
-    const routeChip = $("routeChip"), deadlineTime = $("deadlineTime"), deadlineCopy = $("deadlineCopy"), deadlineSub = $("deadlineSub");
-    const summaryTitle = $("summaryTitle"), summaryText = $("summaryText"), arrivalNeed = $("arrivalNeed"), postTransferLast = $("postTransferLast");
-    const transferTitle = $("transferTitle"), transferText = $("transferText"), transferStation = $("transferStation"), expressInfo = $("expressInfo"), transferBufferInfo = $("transferBufferInfo");
-    const beforeLineArrival = $("beforeLineArrival"), postTrainDetail = $("postTrainDetail"), rideInfo = $("rideInfo"), wakeInfo = $("wakeInfo");
-    const routeSummary = $("routeSummary"), cutoffInfo = $("cutoffInfo"), transferModeInfo = $("transferModeInfo"), fineNote = $("fineNote");
-    const wakeBufferInput = $("wakeBuffer"), transferBufferInput = $("transferBuffer"), rideMinutesInput = $("rideMinutes"), transferCutoffInput = $("transferCutoff"), trainTypeInput = $("trainType"), transferModeInput = $("transferMode");
-    const routeButtons = document.querySelectorAll("[data-route]");
-    function parseTime(v){ if(!/^\d{2}:\d{2}$/.test(v||"")) return null; const [h,m]=v.split(":").map(Number); return h*60+m; }
-    function formatTime(n){ if(!Number.isFinite(n)) return "--:--"; const day=1440, s=((Math.round(n)%day)+day)%day; return `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`; }
-    function readSettings(){ return { wakeBuffer:Math.max(0,Number(wakeBufferInput.value)||DEFAULTS.wakeBuffer), transferBuffer:Math.max(0,Number(transferBufferInput.value)||DEFAULTS.transferBuffer), rideMinutes:Math.max(0,Number(rideMinutesInput.value)||DEFAULTS.rideMinutes), transferCutoff:transferCutoffInput.value||DEFAULTS.transferCutoff, trainType:trainTypeInput.value||DEFAULTS.trainType, transferMode:transferModeInput.value||DEFAULTS.transferMode }; }
-    function saveSettings(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(readSettings())); }
-    function loadSettings(){ try{ const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); if(!data) return; wakeBufferInput.value = data.wakeBuffer ?? DEFAULTS.wakeBuffer; transferBufferInput.value = data.transferBuffer ?? DEFAULTS.transferBuffer; rideMinutesInput.value = data.rideMinutes ?? DEFAULTS.rideMinutes; transferCutoffInput.value = data.transferCutoff ?? DEFAULTS.transferCutoff; trainTypeInput.value = data.trainType ?? DEFAULTS.trainType; transferModeInput.value = data.transferMode ?? DEFAULTS.transferMode; } catch {} }
-    function showRoute(routeKey){
-      const route = ROUTES[routeKey]; if(!route) return;
-      const s = readSettings(); const cutoff = parseTime(s.transferCutoff) ?? parseTime(route.transferCutoff); const ride = Number.isFinite(s.rideMinutes) ? s.rideMinutes : route.rideMinutes; const tbuf = s.transferBuffer; const wbuf = s.wakeBuffer;
-      const arrival = cutoff - ride - tbuf; const wake = arrival - wbuf;
-      detailView.dataset.routeKey = routeKey; routeChip.textContent = route.label; document.title = `막타 : ${route.label}`;
-      deadlineTime.textContent = formatTime(arrival); deadlineCopy.textContent = `${route.origin}에는 늦어도 ${formatTime(arrival)}까지 도착해야 합니다.`; deadlineSub.textContent = `${route.transferStation}에서 ${route.afterLine} 막차를 놓치지 않도록 환승 여유 ${tbuf}분을 넣은 계산입니다.`;
-      summaryTitle.textContent = `${route.origin} -> ${route.destination}`; summaryText.textContent = route.summaryText; arrivalNeed.textContent = `${formatTime(arrival)} 도착`; postTransferLast.textContent = route.postTrainText;
-      transferTitle.textContent = `${route.transferStation} 환승 기준`; transferText.textContent = `${route.beforeLine}에서 ${route.afterLine}로 갈아타는 단 하나의 루트만 계산합니다.`; transferStation.textContent = route.transferStation; expressInfo.textContent = `${s.trainType === "express" ? "급행" : "일반"} / ${route.expressText}`; transferBufferInfo.textContent = `${tbuf}분`;
-      beforeLineArrival.textContent = `${route.beforeLine} ${route.origin} 출발 기준 ${formatTime(arrival)} 도착`; postTrainDetail.textContent = `${route.afterLine} ${route.destination} 방향 막차 기준 ${formatTime(cutoff)}`; rideInfo.textContent = `${ride}분`; wakeInfo.textContent = `${formatTime(wake)}까지 알림`;
-      routeSummary.textContent = route.routeSummary; cutoffInfo.textContent = formatTime(cutoff); transferModeInfo.textContent = s.transferMode === "detailed" ? "상세 표시" : "간단 표시";
-      fineNote.textContent = `출발역 도착 마감 = ${formatTime(cutoff)} - ${ride}분 - ${tbuf}분. 기상 알림 기준 = 출발역 도착 마감 - ${wbuf}분. 급행 여부는 현재 선택값과 노선 메타를 함께 보여주는 방식으로 표시합니다. 데이터 출처는 사용자가 제공한 SubwayInfo API와 이 프로토타입의 고정 경로값입니다.`;
-      homeView.classList.remove("is-active"); detailView.classList.add("is-active"); window.scrollTo({top:0, behavior:"smooth"});
-    }
-    function showHome(){ detailView.classList.remove("is-active"); homeView.classList.add("is-active"); document.title = "막타 : 환승 고려 막차 시간 계산기"; window.scrollTo({top:0, behavior:"smooth"}); }
-    routeButtons.forEach(btn => btn.addEventListener("click", () => showRoute(btn.dataset.route)));
-    $("homeButton").addEventListener("click", showHome);
-    $("resetSettings").addEventListener("click", () => { wakeBufferInput.value = DEFAULTS.wakeBuffer; transferBufferInput.value = DEFAULTS.transferBuffer; rideMinutesInput.value = DEFAULTS.rideMinutes; transferCutoffInput.value = DEFAULTS.transferCutoff; trainTypeInput.value = DEFAULTS.trainType; transferModeInput.value = DEFAULTS.transferMode; saveSettings(); if(detailView.classList.contains("is-active")) showRoute(detailView.dataset.routeKey || "hyehwa-to-sungkyunkwan"); });
-    [wakeBufferInput, transferBufferInput, rideMinutesInput, transferCutoffInput, trainTypeInput, transferModeInput].forEach(el => el.addEventListener("change", () => { saveSettings(); if(detailView.classList.contains("is-active")) showRoute(detailView.dataset.routeKey || "hyehwa-to-sungkyunkwan"); }));
-    loadSettings();
+    const ROUTES={"hyehwa-to-sungkyunkwan":{label:"혜화 -> 성대",origin:"혜화역",destination:"성균관대역",transferStation:"금정역",beforeLine:"4호선",afterLine:"1호선",transferCutoff:"23:18",rideMinutes:31,expressText:"일반열차 기준",transferModeText:"금정역 4호선 -> 1호선 환승",postTrainText:"1호선 성균관대역 방향 막차",summaryText:"혜화역에서 출발해 금정역에서 1호선으로 갈아타는 경우를 기준으로 계산합니다.",routeSummary:"4호선 혜화역에서 출발해 금정역에서 환승한 뒤 1호선 성균관대역 방향 막차를 타는 시나리오입니다."},"sungkyunkwan-to-hyehwa":{label:"성대 -> 혜화",origin:"성균관대역",destination:"혜화역",transferStation:"금정역",beforeLine:"1호선",afterLine:"4호선",transferCutoff:"23:24",rideMinutes:28,expressText:"일반열차 기준",transferModeText:"금정역 1호선 -> 4호선 환승",postTrainText:"4호선 혜화역 방향 막차",summaryText:"성균관대역에서 출발해 금정역에서 4호선으로 갈아타는 경우를 기준으로 계산합니다.",routeSummary:"1호선 성균관대역에서 출발해 금정역에서 환승한 뒤 4호선 혜화역 방향 막차를 타는 시나리오입니다."}};
+    const DEFAULTS={wakeBuffer:10,transferBuffer:5,trainType:"normal",transferMode:"simple"}; const STORAGE_KEY="mukta-settings-v1"; const $=id=>document.getElementById(id);
+    const homeView=$("homeView"),detailView=$("detailView"),routeChip=$("routeChip"),deadlineTime=$("deadlineTime"),deadlineCopy=$("deadlineCopy"),deadlineSub=$("deadlineSub"),summaryTitle=$("summaryTitle"),summaryText=$("summaryText"),arrivalNeed=$("arrivalNeed"),postTransferLast=$("postTransferLast"),transferTitle=$("transferTitle"),transferText=$("transferText"),transferStation=$("transferStation"),expressInfo=$("expressInfo"),transferBufferInfo=$("transferBufferInfo"),beforeLineArrival=$("beforeLineArrival"),postTrainDetail=$("postTrainDetail"),rideInfo=$("rideInfo"),wakeInfo=$("wakeInfo"),routeSummary=$("routeSummary"),cutoffInfo=$("cutoffInfo"),transferModeInfo=$("transferModeInfo"),fineNote=$("fineNote"),wakeBufferInput=$("wakeBuffer"),transferBufferInput=$("transferBuffer"),trainTypeInput=$("trainType"),transferModeInput=$("transferMode"),routeButtons=document.querySelectorAll("[data-route]");
+    function parseTime(v){if(!/^\d{2}:\d{2}$/.test(v||""))return null;const[h,m]=v.split(":").map(Number);return h*60+m} function formatTime(n){if(!Number.isFinite(n))return"--:--";const s=((Math.round(n)%1440)+1440)%1440;return `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`}
+    function readSettings(){return{wakeBuffer:Math.max(0,Number(wakeBufferInput.value)||DEFAULTS.wakeBuffer),transferBuffer:Math.max(0,Number(transferBufferInput.value)||DEFAULTS.transferBuffer),trainType:trainTypeInput.value||DEFAULTS.trainType,transferMode:transferModeInput.value||DEFAULTS.transferMode}}
+    function saveSettings(){localStorage.setItem(STORAGE_KEY,JSON.stringify(readSettings()))} function loadSettings(){try{const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");if(!data)return;wakeBufferInput.value=data.wakeBuffer??DEFAULTS.wakeBuffer;transferBufferInput.value=data.transferBuffer??DEFAULTS.transferBuffer;trainTypeInput.value=data.trainType??DEFAULTS.trainType;transferModeInput.value=data.transferMode??DEFAULTS.transferMode}catch{}}
+    function showRoute(routeKey){const route=ROUTES[routeKey];if(!route)return;const s=readSettings();const cutoff=parseTime(route.transferCutoff);const ride=route.rideMinutes;const tbuf=s.transferBuffer;const wbuf=s.wakeBuffer;const arrival=cutoff-ride-tbuf;const wake=arrival-wbuf;detailView.dataset.routeKey=routeKey;routeChip.textContent=route.label;document.title=`막타 : ${route.label}`;deadlineTime.textContent=formatTime(arrival);deadlineCopy.textContent=`${route.origin}에는 늦어도 ${formatTime(arrival)}까지 도착해야 합니다.`;deadlineSub.textContent=`${route.transferStation}에서 ${route.afterLine} 막차를 놓치지 않도록 환승 여유 ${tbuf}분을 넣은 계산입니다.`;summaryTitle.textContent=`${route.origin} -> ${route.destination}`;summaryText.textContent=route.summaryText;arrivalNeed.textContent=`${formatTime(arrival)} 도착`;postTransferLast.textContent=route.postTrainText;transferTitle.textContent=`${route.transferStation} 환승 기준`;transferText.textContent=`${route.beforeLine}에서 ${route.afterLine}로 갈아타는 단 하나의 루트만 계산합니다.`;transferStation.textContent=route.transferStation;expressInfo.textContent=`${s.trainType==="express"?"급행":"일반"} / ${route.expressText}`;transferBufferInfo.textContent=`${tbuf}분`;beforeLineArrival.textContent=`${route.beforeLine} ${route.origin} 출발 기준 ${formatTime(arrival)} 도착`;postTrainDetail.textContent=`${route.afterLine} ${route.destination} 방향 막차 기준 ${formatTime(cutoff)}`;rideInfo.textContent=`${ride}분`;wakeInfo.textContent=`${formatTime(wake)}까지 알림`;routeSummary.textContent=route.routeSummary;cutoffInfo.textContent=formatTime(cutoff);transferModeInfo.textContent=s.transferMode==="detailed"?"상세 표시":"간단 표시";fineNote.textContent=`출발역 도착 마감 = ${formatTime(cutoff)} - ${ride}분 - ${tbuf}분. 기상 알림 기준 = 출발역 도착 마감 - ${wbuf}분. 급행 여부는 현재 선택값과 노선 메타를 함께 보여주는 방식으로 표시합니다. 데이터 출처는 사용자가 제공한 SubwayInfo API와 이 프로토타입의 고정 경로값입니다.`;homeView.classList.remove("is-active");detailView.classList.add("is-active");window.scrollTo({top:0,behavior:"smooth"})}
+    function showHome(){detailView.classList.remove("is-active");homeView.classList.add("is-active");document.title="막타 : 환승 고려 막차 시간 계산기";window.scrollTo({top:0,behavior:"smooth"})}
+    routeButtons.forEach(btn=>btn.addEventListener("click",()=>showRoute(btn.dataset.route)));$("homeButton").addEventListener("click",showHome);$("resetSettings").addEventListener("click",()=>{wakeBufferInput.value=DEFAULTS.wakeBuffer;transferBufferInput.value=DEFAULTS.transferBuffer;trainTypeInput.value=DEFAULTS.trainType;transferModeInput.value=DEFAULTS.transferMode;saveSettings();if(detailView.classList.contains("is-active"))showRoute(detailView.dataset.routeKey||"hyehwa-to-sungkyunkwan")});[wakeBufferInput,transferBufferInput,trainTypeInput,transferModeInput].forEach(el=>el.addEventListener("change",()=>{saveSettings();if(detailView.classList.contains("is-active"))showRoute(detailView.dataset.routeKey||"hyehwa-to-sungkyunkwan")}));loadSettings();
   </script>
 </body>
 </html>
