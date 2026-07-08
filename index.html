@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>막차 도착 마감 계산기</title>
+  <style>
+    :root {
+      --primary: #000000;
+      --on-primary: #ffffff;
+      --ink: #000000;
+      --canvas: #ffffff;
+      --surface: #f7f7f5;
+      --hairline: #e6e6e6;
+      --muted: #4f4f4f;
+      --muted-2: #6b6b6b;
+      --block-lime: #dceeb1;
+      --block-lilac: #c5b0f4;
+      --block-cream: #f4ecd6;
+      --block-mint: #c8e6cd;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+      --radius-lg: 24px;
+      --radius-md: 8px;
+      --radius-pill: 999px;
+      --max: 1120px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: Inter, "Helvetica Neue", Arial, sans-serif;
+    }
+    button, input, select { font: inherit; }
+    button {
+      border: 0;
+      cursor: pointer;
+      color: inherit;
+      background: none;
+    }
+
+    .shell {
+      width: min(var(--max), calc(100vw - 32px));
+      margin: 0 auto;
+      padding: 18px 0 28px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 18px;
+      border: 1px solid var(--primary);
+      border-radius: var(--radius-pill);
+      background: var(--primary);
+      color: var(--on-primary);
+      position: sticky;
+      top: 16px;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .brand-mark {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--on-primary);
+    }
+
+    .topbar-note {
+      color: rgba(255, 255, 255, 0.76);
+      font-size: 0.92rem;
+    }
+
+    .view {
+      display: none;
+      animation: fade-in 180ms ease-out;
+    }
+
+    .view.is-active { display: block; }
+
+    .hero {
+      padding: 24px 0 0;
+    }
+
+    .hero-card {
+      border: 1px solid var(--hairline);
+      border-radius: 32px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .hero-copy {
+      padding: 34px;
+      background: var(--canvas);
+      position: relative;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      color: var(--muted);
+      text-transform: uppercase;
+      font-size: 0.8rem;
+      letter-spacing: 0.54px;
+    }
+
+    .eyebrow span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+      display: inline-block;
+    }
+
+    h1 {
+      margin: 18px 0 12px;
+      font-size: clamp(2.5rem, 5vw, 4.8rem);
+      line-height: 1.02;
+      letter-spacing: -0.05em;
+    }
+
+    .hero-text {
+      margin: 0;
+      max-width: 56ch;
+      color: var(--muted);
+      font-size: 1.1rem;
+      line-height: 1.45;
+      font-weight: 330;
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 28px;
+    }
+
+    .choice-button {
+      width: 100%;
+      min-height: 270px;
+      padding: 28px;
+      border-radius: 28px;
+      border: 1px solid var(--hairline);
+      display: grid;
+      align-content: space-between;
+      text-align: left;
+      box-shadow: var(--shadow);
+      transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+
+    .choice-button:hover { transform: translateY(-2px); }
+
+    .choice-button .small {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: rgba(0, 0, 0, 0.68);
+    }
+
+    .choice-button .big {
+      font-size: clamp(2.1rem, 3.4vw, 3.8rem);
+      line-height: 1;
+      font-weight: 800;
+      letter-spacing: -0.06em;
+    }
+
+    .choice-button .meta {
+      font-size: 1rem;
+      line-height: 1.45;
+      color: rgba(0, 0, 0, 0.68);
+    }
+
+    .choice-hyehwa { background: var(--block-mint); }
+    .choice-sungkyunkwan { background: var(--block-lilac); }
+
+    .detail-wrap { padding-top: 24px; }
+
+    .detail-card {
+      min-height: calc(100vh - 120px);
+      border-radius: 32px;
+      border: 1px solid var(--hairline);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    .detail-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 18px;
+      background: var(--canvas);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .back-button {
+      min-height: 44px;
+      padding: 0 16px;
+      border: 1px solid var(--primary);
+      border-radius: var(--radius-pill);
+      background: var(--canvas);
+      font-weight: 700;
+    }
+
+    .route-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .detail-main {
+      display: grid;
+      gap: 24px;
+      padding: 36px;
+      align-content: start;
+    }
+
+    .deadline-panel {
+      width: min(900px, 100%);
+      border-radius: 32px;
+      padding: clamp(28px, 6vw, 56px);
+      background: var(--block-lime);
+      border: 1px solid var(--hairline);
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .deadline-label {
+      margin: 0 0 10px;
+      font-size: 0.82rem;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: rgba(0, 0, 0, 0.68);
+    }
+
+    .deadline-time {
+      margin: 0;
+      font-size: clamp(4rem, 11vw, 8rem);
+      line-height: 0.95;
+      letter-spacing: -0.08em;
+      font-weight: 900;
+    }
+
+    .deadline-text {
+      margin: 16px 0 0;
+      font-size: clamp(1.2rem, 2vw, 1.8rem);
+      line-height: 1.4;
+      font-weight: 340;
+    }
+
+    .deadline-sub {
+      margin-top: 16px;
+      font-size: 0.98rem;
+      color: rgba(0, 0, 0, 0.66);
+      line-height: 1.5;
+    }
+
+    .detail-scroll {
+      width: min(900px, 100%);
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    .info-section {
+      border-radius: 28px;
+      border: 1px solid var(--hairline);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      background: var(--canvas);
+    }
+
+    .info-section.lilac { background: var(--block-lilac); }
+    .info-section.mint { background: var(--block-mint); }
+    .info-section.cream { background: var(--block-cream); }
+
+    .info-label {
+      margin: 0 0 8px;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: rgba(0, 0, 0, 0.68);
+    }
+
+    .info-title {
+      margin: 0;
+      font-size: clamp(1.4rem, 2.8vw, 2.4rem);
+      line-height: 1.2;
+      letter-spacing: -0.04em;
+    }
+
+    .info-copy {
+      margin: 10px 0 0;
+      font-size: 1rem;
+      line-height: 1.55;
+      color: rgba(0, 0, 0, 0.72);
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .info-item {
+      border-radius: 18px;
+      border: 1px solid var(--hairline);
+      background: rgba(255, 255, 255, 0.55);
+      padding: 16px;
+    }
+
+    .info-item .k {
+      margin: 0 0 6px;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: rgba(0, 0, 0, 0.62);
+    }
+
+    .info-item .v {
+      margin: 0;
+      font-size: 1.1rem;
+      line-height: 1.35;
+      font-weight: 700;
+    }
+
+    .subroute-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .subroute-row {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 12px;
+      align-items: start;
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 1px solid var(--hairline);
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .subroute-row strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .subroute-row p {
+      margin: 0;
+      color: rgba(0, 0, 0, 0.72);
+      line-height: 1.45;
+    }
+
+    .bg-lilac .deadline-panel { background: var(--block-lilac); }
+    .bg-mint .deadline-panel { background: var(--block-mint); }
+
+    @keyframes fade-in {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 760px) {
+      .shell {
+        width: min(var(--max), calc(100vw - 20px));
+        padding-top: 10px;
+      }
+
+      .topbar {
+        position: static;
+        border-radius: 24px;
+        padding: 12px 14px;
+      }
+
+      .topbar-note {
+        display: none;
+      }
+
+      .hero-copy {
+        padding: 20px;
+      }
+
+      .choice-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .choice-button {
+        min-height: 180px;
+      }
+
+      .detail-main {
+        padding: 18px;
+      }
+
+      .info-grid,
+      .subroute-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>막차 도착 마감 계산기</span>
+      </div>
+      <div class="topbar-note">혜화역 ↔ 성균관대역 · 방향만 먼저 고르면 됩니다</div>
+    </header>
+
+    <section id="homeView" class="view is-active">
+      <div class="hero">
+        <div class="hero-card">
+          <div class="hero-copy">
+            <div class="eyebrow"><span aria-hidden="true"></span> choose route</div>
+            <h1>막타 : 환승 고려 막차 시간 계산기</h1>
+            <p class="hero-text">
+              혜화역에서 성대역으로 가는지, 성대역에서 혜화역으로 가는지만 먼저 선택하세요.
+              선택이 끝나면 다음 화면에서 출발역에 몇 시 몇 분까지 도착해야 하는지 바로 보여줍니다.
+            </p>
+
+            <div class="choice-grid" aria-label="경로 선택">
+              <button class="choice-button choice-hyehwa" type="button" data-route="hyehwa-to-sungkyunkwan">
+                <span class="small">from 혜화역</span>
+                <span class="big">혜화 → 성대</span>
+                <span class="meta">금정역 4호선 → 1호선 환승 기준으로 계산</span>
+              </button>
+
+              <button class="choice-button choice-sungkyunkwan" type="button" data-route="sungkyunkwan-to-hyehwa">
+                <span class="small">from 성균관대역</span>
+                <span class="big">성대 → 혜화</span>
+                <span class="meta">금정역 1호선 → 4호선 환승 기준으로 계산</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="detailView" class="view">
+      <div class="detail-wrap" id="detailShell">
+        <div class="detail-card">
+          <div class="detail-top">
+            <button class="back-button" type="button" id="backButton">뒤로</button>
+            <div class="route-chip" id="routeChip">혜화 → 성대</div>
+          </div>
+
+          <div class="detail-main">
+            <div class="deadline-panel">
+              <p class="deadline-label">출발역 도착 마감 시각</p>
+              <h2 class="deadline-time" id="deadlineTime">--:--</h2>
+              <p class="deadline-text" id="deadlineText">--</p>
+              <p class="deadline-sub" id="deadlineSub">금정역 환승까지 고려한 기본값 기준입니다.</p>
+            </div>
+
+            <div class="detail-scroll">
+              <section class="info-section primary" id="summarySection">
+                <p class="info-label">요약</p>
+                <h3 class="info-title" id="summaryTitle">--</h3>
+                <p class="info-copy" id="summaryCopy">--</p>
+                <div class="info-grid">
+                  <div class="info-item">
+                    <p class="k">환승전 노선의 출발역 도착예정</p>
+                    <p class="v" id="preTransferArrival">--:--</p>
+                  </div>
+                  <div class="info-item">
+                    <p class="k">환승후 노선 막차</p>
+                    <p class="v" id="postTransferLastTrain">--:--</p>
+                  </div>
+                </div>
+              </section>
+
+              <section class="info-section cream">
+                <p class="info-label">환승 정보</p>
+                <h3 class="info-title" id="transferTitle">--</h3>
+                <p class="info-copy" id="transferCopy">--</p>
+              </section>
+
+              <section class="info-section lilac">
+                <p class="info-label">상세 데이터</p>
+                <h3 class="info-title">환승 전후 기준값</h3>
+                <div class="subroute-list">
+                  <div class="subroute-row">
+                    <div>
+                      <strong>환승후 막차 도착 기준</strong>
+                      <p id="transferAfterDeadline">--</p>
+                    </div>
+                    <div>
+                      <strong>환승전 이동 시간</strong>
+                      <p id="transferBeforeDuration">--</p>
+                    </div>
+                  </div>
+                  <div class="subroute-row">
+                    <div>
+                      <strong>기상 여유</strong>
+                      <p>10분</p>
+                    </div>
+                    <div>
+                      <strong>환승 여유</strong>
+                      <p>5분</p>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const ROUTES = {
+      "hyehwa-to-sungkyunkwan": {
+        label: "혜화 → 성대",
+        origin: "혜화역",
+        destination: "성균관대역",
+        transfer: "금정역 4호선 → 1호선",
+        transferBoardCutoff: "23:18",
+        rideToTransferMinutes: 31,
+        transferGapMinutes: 5,
+        wakeBufferMinutes: 10,
+        postTransferLine: "1호선 성균관대행 막차",
+        preTransferLine: "4호선 혜화 출발",
+        theme: "bg-mint"
+      },
+      "sungkyunkwan-to-hyehwa": {
+        label: "성대 → 혜화",
+        origin: "성균관대역",
+        destination: "혜화역",
+        transfer: "금정역 1호선 → 4호선",
+        transferBoardCutoff: "23:24",
+        rideToTransferMinutes: 28,
+        transferGapMinutes: 5,
+        wakeBufferMinutes: 10,
+        postTransferLine: "4호선 혜화행 막차",
+        preTransferLine: "1호선 성대 출발",
+        theme: "bg-lilac"
+      }
+    };
+
+    const homeView = document.getElementById("homeView");
+    const detailView = document.getElementById("detailView");
+    const detailShell = document.getElementById("detailShell");
+    const routeChip = document.getElementById("routeChip");
+    const deadlineTime = document.getElementById("deadlineTime");
+    const deadlineText = document.getElementById("deadlineText");
+    const deadlineSub = document.getElementById("deadlineSub");
+    const summaryTitle = document.getElementById("summaryTitle");
+    const summaryCopy = document.getElementById("summaryCopy");
+    const preTransferArrival = document.getElementById("preTransferArrival");
+    const postTransferLastTrain = document.getElementById("postTransferLastTrain");
+    const transferTitle = document.getElementById("transferTitle");
+    const transferCopy = document.getElementById("transferCopy");
+    const transferAfterDeadline = document.getElementById("transferAfterDeadline");
+    const transferBeforeDuration = document.getElementById("transferBeforeDuration");
+    const backButton = document.getElementById("backButton");
+    const routeButtons = Array.from(document.querySelectorAll("[data-route]"));
+
+    function parseTime(value) {
+      if (!value || !/^\d{2}:\d{2}$/.test(value)) return null;
+      const [hours, minutes] = value.split(":").map(Number);
+      return hours * 60 + minutes;
+    }
+
+    function formatTime(totalMinutes) {
+      if (!Number.isFinite(totalMinutes)) return "--:--";
+      const minutesInDay = 24 * 60;
+      const normalized = ((Math.round(totalMinutes) % minutesInDay) + minutesInDay) % minutesInDay;
+      const hours = Math.floor(normalized / 60);
+      const minutes = normalized % 60;
+      return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+    }
+
+    function showView(routeKey) {
+      const route = ROUTES[routeKey];
+      if (!route) return;
+
+      const boardCutoff = parseTime(route.transferBoardCutoff);
+      const deadlineMinutes = boardCutoff - route.rideToTransferMinutes - route.transferGapMinutes;
+
+      document.body.classList.remove("bg-lilac", "bg-mint");
+      document.body.classList.add(route.theme);
+      detailShell.className = `detail-wrap ${route.theme}`;
+      routeChip.textContent = route.label;
+      deadlineTime.textContent = formatTime(deadlineMinutes);
+      deadlineText.textContent = `${route.origin}에 ${formatTime(deadlineMinutes)}까지 도착해야 ${route.transfer} 환승 후 ${route.destination} 막차를 놓치지 않습니다.`;
+      deadlineSub.textContent = `기준값: 환승 여유 ${route.transferGapMinutes}분, 기상 여유 ${route.wakeBufferMinutes}분, 환승후 막차 ${route.postTransferLine}.`;
+      summaryTitle.textContent = `${route.origin}에 ${formatTime(deadlineMinutes)}까지 도착`;
+      summaryCopy.textContent = `${route.transfer}를 고려하면 ${route.origin}에 ${formatTime(deadlineMinutes)}까지 들어가야 환승후 노선의 막차를 안정적으로 탈 수 있습니다.`;
+      preTransferArrival.textContent = `${route.origin} ${formatTime(deadlineMinutes)}`;
+      postTransferLastTrain.textContent = route.postTransferLine;
+      transferTitle.textContent = `${route.transfer} 기준 환승 계산`;
+      transferCopy.textContent = `${route.transferBoardCutoff}를 환승후 노선 탑승 마감으로 보고, ${route.rideToTransferMinutes}분 이동과 ${route.transferGapMinutes}분 환승 여유를 뺀 값입니다.`;
+      transferAfterDeadline.textContent = `환승후 막차 마감: ${route.transferBoardCutoff}`;
+      transferBeforeDuration.textContent = `환승전 소요 + 환승여유: ${route.rideToTransferMinutes + route.transferGapMinutes}분`;
+      document.title = `${route.label} 출발 마감`;
+
+      homeView.classList.remove("is-active");
+      detailView.classList.add("is-active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showHome() {
+      detailView.classList.remove("is-active");
+      homeView.classList.add("is-active");
+      document.body.classList.remove("bg-lilac", "bg-mint");
+      document.title = "막차 도착 마감 계산기";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    routeButtons.forEach((button) => {
+      button.addEventListener("click", () => showView(button.dataset.route));
+    });
+
+    backButton.addEventListener("click", showHome);
+  </script>
+</body>
+</html>
